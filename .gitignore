@@ -50,3 +50,6 @@ src_backup/
 Homestead.json
 Homestead.yaml
 auth.json
+
+# Claude Code (personal instructions)
+CLAUDE.local.md
