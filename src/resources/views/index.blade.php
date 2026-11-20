@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="top-page flex flex-col items-center justify-center min-h-[60vh] py-8">
+<div class="top-page select-none [-webkit-touch-callout:none] touch-manipulation flex flex-col items-center justify-center min-h-[60vh] py-8">
     {{-- 1. 回転記号表示（タイマーの上）＋スクランブル再取得 --}}
     <div class="scramble-area mb-6 flex items-center justify-center gap-2">
         <span class="scramble-notation text-center" aria-label="回転記号"></span>

@@ -1,5 +1,5 @@
 /**
- * タイマー: スペース長押しで準備 → 離すとスタート、スペースでストップ。記録は IndexedDB に保存。
+ * タイマー: スペース（スマホは画面タップ）長押しで準備 → 離すとスタート、スペース（タップ）でストップ。記録は IndexedDB に保存。
  */
 
 const DB_NAME = 'cube';
@@ -119,10 +119,8 @@ export function initTimer(onSaveComplete) {
     state = 'idle';
   }
 
-  function onKeyDown(e) {
-    if (e.code !== 'Space' || e.repeat) return;
-    e.preventDefault();
-
+  // 押下（スペース keydown / タッチ touchstart 共通）
+  function press() {
     if (state === 'idle') {
       state = 'holding_red';
       setTimerDisplayState(timerEl, COLOR_RED);
@@ -139,13 +137,9 @@ export function initTimer(onSaveComplete) {
     }
   }
 
-  function onKeyUp(e) {
-    if (e.code !== 'Space' || e.repeat) return;
-    e.preventDefault();
-
+  // 解放（スペース keyup / タッチ touchend 共通）
+  function release() {
     if (state === 'holding_red') {
-      clearTimeout(holdTimeoutId);
-      holdTimeoutId = null;
       resetDisplay();
       return;
     }
@@ -156,6 +150,99 @@ export function initTimer(onSaveComplete) {
     }
   }
 
+  // 長押し準備中のキャンセル（スクロール等）
+  function cancelHold() {
+    if (state === 'holding_red' || state === 'holding_green') {
+      resetDisplay();
+    }
+  }
+
+  function onKeyDown(e) {
+    if (e.code !== 'Space' || e.repeat) return;
+    e.preventDefault();
+    press();
+  }
+
+  function onKeyUp(e) {
+    if (e.code !== 'Space' || e.repeat) return;
+    e.preventDefault();
+    release();
+  }
+
   document.addEventListener('keydown', onKeyDown, { passive: false });
   document.addEventListener('keyup', onKeyUp, { passive: false });
+
+  // --- スマホ: 画面タップ操作 ---
+  // touch* イベントはタッチ端末でのみ発生するため、PC のマウスクリックには反応しない。
+  const touchArea = document.querySelector('.top-page') || document.body;
+  const INTERACTIVE_SELECTOR = 'a, button, input, select, textarea, label';
+  const MOVE_CANCEL_PX = 10;
+  let touchId = null;
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  function findTouch(list) {
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].identifier === touchId) return list[i];
+    }
+    return null;
+  }
+
+  touchArea.addEventListener(
+    'touchstart',
+    (e) => {
+      if (touchId !== null) return; // 2本目以降の指は無視
+      // 計測中は画面のどこをタップしても停止させる
+      if (state === 'running') {
+        e.preventDefault();
+        press();
+        return;
+      }
+      if (state !== 'idle') return;
+      // ボタン等の操作は通常どおり
+      if (e.target.closest(INTERACTIVE_SELECTOR)) return;
+
+      const t = e.changedTouches[0];
+      touchId = t.identifier;
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      press();
+    },
+    { passive: false }
+  );
+
+  touchArea.addEventListener(
+    'touchmove',
+    (e) => {
+      if (touchId === null) return;
+      const t = findTouch(e.changedTouches);
+      if (!t) return;
+      // 指が動いたらスクロール操作とみなしてキャンセル
+      if (
+        Math.abs(t.clientX - touchStartX) > MOVE_CANCEL_PX ||
+        Math.abs(t.clientY - touchStartY) > MOVE_CANCEL_PX
+      ) {
+        touchId = null;
+        cancelHold();
+      }
+    },
+    { passive: true }
+  );
+
+  touchArea.addEventListener(
+    'touchend',
+    (e) => {
+      if (touchId === null || !findTouch(e.changedTouches)) return;
+      touchId = null;
+      e.preventDefault(); // 後続の擬似 click / ダブルタップズームを抑止
+      release();
+    },
+    { passive: false }
+  );
+
+  touchArea.addEventListener('touchcancel', (e) => {
+    if (touchId === null || !findTouch(e.changedTouches)) return;
+    touchId = null;
+    cancelHold();
+  });
 }
