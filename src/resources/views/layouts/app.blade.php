@@ -44,7 +44,7 @@
             <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
         </a>
         <a href="{{ route('records') }}" class="nav-link w-full py-3 flex items-center justify-center border-b border-gray-100 text-gray-800 hover:bg-gray-50 text-lg" aria-label="記録">
-            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+            <i class="fa-solid fa-ranking-star" aria-hidden="true"></i>
         </a>
         <a href="{{ route('stats') }}" class="nav-link w-full py-3 flex items-center justify-center border-b border-gray-100 text-gray-800 hover:bg-gray-50 text-lg" aria-label="統計">
             <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
