@@ -6,7 +6,7 @@ services:
       args:
         UID: 1002
         GID: 1002
-    image: cube-php:8.4.28-fpm-alpine
+    image: cube-php:8.4.29-fpm-alpine
     container_name: cube-app
     restart: unless-stopped
     working_dir: /var/www/html
